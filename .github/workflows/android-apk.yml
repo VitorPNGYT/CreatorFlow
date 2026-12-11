@@ -50,6 +50,9 @@ jobs:
       - name: Install project dependencies
         run: npm install
 
+      - name: Validate JavaScript syntax
+        run: node --check js/app.js && node --check js/advanced.js
+
       - name: Generate Android project
         run: npx cap add android
 
