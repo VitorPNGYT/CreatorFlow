@@ -65,6 +65,36 @@ document.addEventListener('click',function(e){
 });
 document.addEventListener('change',function(e){if(e.target.matches('[data-task]')){var t=data.tasks.find(function(x){return x.id===e.target.dataset.task});if(t){t.done=e.target.checked;save();toast(t.done?'Tarefa concluída.':'Tarefa reaberta.')}return}if(e.target.matches('[data-content-check]')){var c=data.contents.find(function(x){return x.id===e.target.dataset.contentCheck});if(c){var list=checklistFor(c,e.target.dataset.checkStage),item=list[Number(e.target.dataset.checkIndex)];if(item){item.done=e.target.checked;save();toast('Checklist atualizado.')}}}});
 el('item-form').addEventListener('submit',function(e){e.preventDefault();var obj=Object.fromEntries(new FormData(e.currentTarget).entries());obj.id=String(Date.now());if(kind==='task'){obj.done=false;data.tasks.push(obj)}else if(kind==='content'){obj.status=obj.status||'Ideia';data.contents.push(obj)}else if(kind==='project')data.projects.push(obj);else if(kind==='live')data.lives.push(obj);else if(kind==='money')data.money.push(obj);save();el('dialog').close();toast('Salvo no dispositivo.')});
+function exportBackup(){
+ var payload={app:'CreatorFlow',formatVersion:1,exportedAt:new Date().toISOString(),data:data};
+ var blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+ var url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='creatorflow-backup-'+new Date().toISOString().slice(0,10)+'.json';
+ document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+ toast('Backup exportado.');
+}
+function validBackup(parsed){
+ if(!parsed||parsed.app!=='CreatorFlow'||parsed.formatVersion!==1||!parsed.data||typeof parsed.data!=='object')return false;
+ return ['tasks','contents','projects','lives','money'].every(function(k){return Array.isArray(parsed.data[k])});
+}
+function importBackup(file){
+ if(!file)return;
+ var reader=new FileReader();
+ reader.onload=function(){
+  try{
+   var parsed=JSON.parse(String(reader.result||''));
+   if(!validBackup(parsed)){toast('Arquivo inválido ou incompatível.');return}
+   if(!window.confirm('Importar este backup substituirá os dados atuais deste dispositivo. Deseja continuar?'))return;
+   data={tasks:parsed.data.tasks,contents:parsed.data.contents,projects:parsed.data.projects,lives:parsed.data.lives,money:parsed.data.money};
+   try{localStorage.setItem(KEY,JSON.stringify(data));render();toast('Backup restaurado com sucesso.')}
+   catch(err){toast('Não foi possível restaurar. O armazenamento pode estar cheio.')}
+  }catch(err){toast('Não foi possível ler o arquivo JSON.')}
+ };
+ reader.onerror=function(){toast('Falha ao abrir o arquivo.')};
+ reader.readAsText(file);
+}
 el('quick-add').onclick=function(){open('content')};el('add-task').onclick=function(){open('task')};
 el('summary').onclick=function(){var todo=data.tasks.filter(function(t){return !t.done}).length;var stageCounts=STAGES.map(function(s){return s+': '+data.contents.filter(function(c){return (c.status||'Ideia')===s}).length}).join(' · ');el('summary-output').innerHTML='<b>Resumo da rotina</b><br>• '+todo+' tarefa(s) pendente(s).<br>• '+data.projects.length+' projeto(s) cadastrado(s).<br>• '+data.contents.length+' conteúdo(s) planejado(s).<br>• '+stageCounts+'<br><br>Escolha uma tarefa prioritária e reserve um período para concluí-la.'};
 var now=new Intl.DateTimeFormat('pt-BR',{weekday:'long',day:'numeric',month:'long'}).format(new Date());el('today').textContent=now.toLocaleUpperCase('pt-BR');render();
+
+el('export-backup').addEventListener('click',exportBackup);el('import-backup').addEventListener('click',function(){el('backup-file').click()});el('backup-file').addEventListener('change',function(e){importBackup(e.target.files&&e.target.files[0]);e.target.value=''});
