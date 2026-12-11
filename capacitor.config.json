@@ -1,0 +1,9 @@
+{
+  "appId": "com.vitorpngyt.creatorflow",
+  "appName": "CreatorFlow",
+  "webDir": "www",
+  "backgroundColor": "#111318",
+  "server": {
+    "androidScheme": "https"
+  }
+}
