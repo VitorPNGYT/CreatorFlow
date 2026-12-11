@@ -10,10 +10,31 @@ function toast(s){el('toast').textContent=s;el('toast').classList.add('show');cl
 function empty(id,msg){el(id).innerHTML='<div class="empty">'+msg+'</div>'}
 function taskRow(t){return '<label class="row-item"><input class="task-check" type="checkbox" data-task="'+t.id+'" '+(t.done?'checked':'')+'><span class="row-copy"><b class="'+(t.done?'task-done':'')+'">'+esc(t.title)+'</b><small>'+date(t.due)+'</small></span></label>'}
 function contentRow(c){var d=c.date?new Date(c.date+'T12:00:00'):null;return '<div class="row-item"><div class="datebox"><b>'+(d?('0'+d.getDate()).slice(-2):'--')+'</b><small>'+(d?new Intl.DateTimeFormat('pt-BR',{month:'short'}).format(d).replace('.',''):'—')+'</small></div><span class="row-copy"><b>'+esc(c.title)+'</b><small>'+esc(c.format||'Conteúdo')+' · '+esc(c.platform||'Plataforma não definida')+'</small></span><span class="tag">'+esc(c.status||'Ideia')+'</span></div>'}
+var CHECKLISTS={
+ 'Ideia':['Definir o tema','Identificar o público','Escolher o objetivo'],
+ 'Roteiro':['Definir a ideia central','Escrever a abertura','Organizar os tópicos','Preparar a chamada para ação'],
+ 'Gravação':['Separar equipamentos','Preparar cenário e iluminação','Conferir áudio','Gravar o conteúdo'],
+ 'Edição':['Selecionar os melhores trechos','Cortar pausas e erros','Adicionar áudio e elementos visuais','Revisar ritmo e duração'],
+ 'Revisão':['Conferir título e descrição','Verificar imagem de capa','Revisar áudio e imagem','Conferir informações e links'],
+ 'Agendado':['Confirmar data e horário','Conferir plataforma','Preparar divulgação'],
+ 'Publicado':['Verificar a publicação','Adicionar o link ao projeto','Anotar resultados iniciais']
+};
+function checklistFor(c,stage){
+ if(!c.checklists)c.checklists={};
+ if(!c.checklists[stage])c.checklists[stage]=CHECKLISTS[stage].map(function(label){return {label:label,done:false}});
+ return c.checklists[stage];
+}
 function renderProduction(){
  var board=el('production-board');if(!board)return;
  el('pipeline-summary').innerHTML=STAGES.map(function(s){var n=data.contents.filter(function(c){return (c.status||'Ideia')===s}).length;return '<div class="pipeline-chip"><b>'+n+'</b><small>'+s+'</small></div>'}).join('');
- board.innerHTML=STAGES.map(function(stage,index){var items=data.contents.filter(function(c){return (c.status||'Ideia')===stage});return '<section class="board-column"><div class="column-head"><b>'+stage+'</b><span>'+items.length+'</span></div>'+(items.length?items.map(function(c){return '<article class="production-card"><h3>'+esc(c.title)+'</h3><p>'+esc(c.format||'Conteúdo')+' · '+esc(c.platform||'Sem plataforma')+'<br>'+date(c.date)+'</p><span class="tag">'+stage+'</span><div class="stage-actions"><button data-stage-id="'+c.id+'" data-direction="-1" '+(index===0?'disabled':'')+'>← Voltar</button><button data-stage-id="'+c.id+'" data-direction="1" '+(index===STAGES.length-1?'disabled':'')+'>'+(index===STAGES.length-2?'Concluir':'Avançar')+' →</button></div></article>'}).join(''):'<div class="production-empty">Nenhum conteúdo nesta etapa.</div>')+'</section>'}).join('');
+ board.innerHTML=STAGES.map(function(stage,index){
+  var items=data.contents.filter(function(c){return (c.status||'Ideia')===stage});
+  return '<section class="board-column"><div class="column-head"><b>'+stage+'</b><span>'+items.length+'</span></div>'+
+  (items.length?items.map(function(c){
+   var checks=checklistFor(c,stage),done=checks.filter(function(x){return x.done}).length;
+   return '<article class="production-card"><h3>'+esc(c.title)+'</h3><p>'+esc(c.format||'Conteúdo')+' · '+esc(c.platform||'Sem plataforma')+'<br>'+date(c.date)+'</p><div class="check-progress"><span>'+done+'/'+checks.length+' concluídos</span><div class="progress"><span style="width:'+(checks.length?done/checks.length*100:0)+'%"></span></div></div><details class="stage-checklist"><summary>Checklist da etapa</summary><div class="checklist-items">'+checks.map(function(item,i){return '<label><input type="checkbox" data-content-check="'+esc(c.id)+'" data-check-stage="'+stage+'" data-check-index="'+i+'" '+(item.done?'checked':'')+'><span class="'+(item.done?'task-done':'')+'">'+esc(item.label)+'</span></label>'}).join('')+'</div></details><span class="tag">'+stage+'</span><div class="stage-actions"><button data-stage-id="'+esc(c.id)+'" data-direction="-1" '+(index===0?'disabled':'')+'>← Voltar</button><button data-stage-id="'+esc(c.id)+'" data-direction="1" '+(index===STAGES.length-1?'disabled':'')+'>'+(index===STAGES.length-2?'Concluir':'Avançar')+' →</button></div></article>';
+  }).join(''):'<div class="production-empty">Nenhum conteúdo nesta etapa.</div>')+'</section>';
+ }).join('');
 }
 function render(){
  var pending=data.tasks.filter(function(t){return !t.done});
@@ -42,7 +63,7 @@ document.addEventListener('click',function(e){
  var move=e.target.closest('[data-stage-id]');if(move&&!move.disabled){var item=data.contents.find(function(x){return x.id===move.dataset.stageId});if(item){var current=STAGES.indexOf(item.status||'Ideia');var next=Math.max(0,Math.min(STAGES.length-1,current+Number(move.dataset.direction)));item.status=STAGES[next];save();toast('Etapa atualizada: '+item.status)}return}
  if(e.target.closest('.close'))el('dialog').close();
 });
-document.addEventListener('change',function(e){if(e.target.matches('[data-task]')){var t=data.tasks.find(function(x){return x.id===e.target.dataset.task});if(t){t.done=e.target.checked;save();toast(t.done?'Tarefa concluída.':'Tarefa reaberta.')}}});
+document.addEventListener('change',function(e){if(e.target.matches('[data-task]')){var t=data.tasks.find(function(x){return x.id===e.target.dataset.task});if(t){t.done=e.target.checked;save();toast(t.done?'Tarefa concluída.':'Tarefa reaberta.')}return}if(e.target.matches('[data-content-check]')){var c=data.contents.find(function(x){return x.id===e.target.dataset.contentCheck});if(c){var list=checklistFor(c,e.target.dataset.checkStage),item=list[Number(e.target.dataset.checkIndex)];if(item){item.done=e.target.checked;save();toast('Checklist atualizado.')}}}});
 el('item-form').addEventListener('submit',function(e){e.preventDefault();var obj=Object.fromEntries(new FormData(e.currentTarget).entries());obj.id=String(Date.now());if(kind==='task'){obj.done=false;data.tasks.push(obj)}else if(kind==='content'){obj.status=obj.status||'Ideia';data.contents.push(obj)}else if(kind==='project')data.projects.push(obj);else if(kind==='live')data.lives.push(obj);else if(kind==='money')data.money.push(obj);save();el('dialog').close();toast('Salvo no dispositivo.')});
 el('quick-add').onclick=function(){open('content')};el('add-task').onclick=function(){open('task')};
 el('summary').onclick=function(){var todo=data.tasks.filter(function(t){return !t.done}).length;var stageCounts=STAGES.map(function(s){return s+': '+data.contents.filter(function(c){return (c.status||'Ideia')===s}).length}).join(' · ');el('summary-output').innerHTML='<b>Resumo da rotina</b><br>• '+todo+' tarefa(s) pendente(s).<br>• '+data.projects.length+' projeto(s) cadastrado(s).<br>• '+data.contents.length+' conteúdo(s) planejado(s).<br>• '+stageCounts+'<br><br>Escolha uma tarefa prioritária e reserve um período para concluí-la.'};
