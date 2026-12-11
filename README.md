@@ -2,12 +2,14 @@
 
 CreatorFlow é um espaço de trabalho mobile-first para organizar a produção de conteúdo: ideias, gravações, edições, publicações, lives e rotina financeira.
 
-## Versão 0.2.0
+## Versão 0.3.0
 
 - Dashboard com resumo da rotina.
 - Agenda de conteúdos, projetos, tarefas e lives.
 - Quadro de produção com sete etapas: Ideia, Roteiro, Gravação, Edição, Revisão, Agendado e Publicado.
 - Movimentação dos conteúdos entre etapas diretamente no quadro.
+- Checklists específicos para cada etapa, com caixas de seleção e indicador de progresso por conteúdo.
+- Estado dos checklists salvo junto aos dados locais do conteúdo.
 - Indicadores de quantidade por etapa.
 - Controle local de receitas e despesas.
 - Resumo local da rotina.
@@ -24,10 +26,10 @@ Os dados ficam no localStorage do navegador e neste dispositivo. Esta versão n�
 ## Próximas etapas
 
 1. Lembretes e notificações locais.
-2. Checklists de gravação e edição.
-3. Exportação e importação de dados.
-4. Backend seguro para autenticação, sincronização e backup.
-5. Integrações oficiais com plataformas e recursos de IA.
+2. Exportação e importação de dados.
+3. Backend seguro para autenticação, sincronização e backup.
+4. Integrações oficiais com plataformas e recursos de IA.
+
 
 ## Licença
 
