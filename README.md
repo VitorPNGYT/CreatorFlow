@@ -2,7 +2,7 @@
 
 CreatorFlow é um espaço de trabalho mobile-first para organizar a produção de conteúdo: ideias, gravações, edições, publicações, lives e rotina financeira.
 
-## Versão 0.3.0
+## Versão 0.4.0
 
 - Dashboard com resumo da rotina.
 - Agenda de conteúdos, projetos, tarefas e lives.
@@ -14,6 +14,8 @@ CreatorFlow é um espaço de trabalho mobile-first para organizar a produção d
 - Controle local de receitas e despesas.
 - Resumo local da rotina.
 - Interface responsiva e instalável como PWA.
+- Exportação de todos os dados para um arquivo JSON.
+- Importação e restauração de backups JSON, com validação do arquivo e confirmação antes de substituir os dados locais.
 
 ## Executar
 
@@ -21,7 +23,7 @@ Sirva a pasta do projeto por um servidor HTTP local. Para testar instalação PW
 
 ## Armazenamento e limitações
 
-Os dados ficam no localStorage do navegador e neste dispositivo. Esta versão não oferece contas, sincronização, backup em nuvem, notificações agendadas ou integração com redes sociais. O assistente atual gera um resumo local, não usa um modelo de IA conectado.
+Os dados ficam no localStorage do navegador e neste dispositivo. Esta versão não oferece contas, sincronização ou backup em nuvem. O backup JSON é manual e deve ser guardado pelo usuário fora do navegador. Também não há notificações agendadas ou integração com redes sociais. O assistente atual gera um resumo local, não usa um modelo de IA conectado.
 
 ## Próximas etapas
 
