@@ -1,8 +1,8 @@
 {
   "name": "creatorflow",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
-  "description": "CreatorFlow Android packaging with Capacitor",
+  "description": "CreatorFlow mobile workspace with calendar, reminders, AI proxy and cloud sync",
   "scripts": {
     "android:prepare": "node scripts/prepare-web.js",
     "android:sync": "npm run android:prepare && cap sync android",
